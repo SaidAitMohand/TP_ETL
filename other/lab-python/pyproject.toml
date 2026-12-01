@@ -1,0 +1,29 @@
+[project]
+name = "un_petit_projet"
+version = "0.1.0"
+description = "Environnement pedagogique Python"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "jupyterlab", 
+  "ipykernel", 
+  "numpy", 
+  "pandas", 
+  "matplotlib", 
+  "seaborn", 
+  #"plotly",
+  #"scikit-learn", 
+  #"joblib", 
+  "sqlalchemy", 
+  #"psycopg[binary]", 
+  "psycopg2-binary",
+  "flask",
+  "flask-sqlalchemy", 
+  "requests", 
+  "flask-smorest", 
+  "flask-jwt-extended",
+  "marshmallow",
+  "pytest", 
+  "plantuml"
+]
+[tool.uv]
+package = false

@@ -1,0 +1,11 @@
+Fichier : departementsInsee2003.txt
+Problème observé : Une tentative a transmis la valeur None comme texte au paramètre header de read_csv, ce qui a provoqué ValueError.
+Solution : Utiliser header=None sans guillemets.
+
+Fichier : departementsInsee2003.txt
+Problème observé : Une tentative a provoqué EmptyDataError car fichiers[2] pointait vers base.db-wal au lieu du fichier TXT.
+Solution : Construire le chemin avec le nom explicite du fichier, sans utiliser un indice de liste variable.
+
+Fichier : Fantastic.csv
+Problème observé : La première lecture a regroupé chaque ligne dans une seule colonne car le séparateur point-virgule et l'absence d'en-tête n'étaient pas précisés.
+Solution : Utiliser le séparateur point-virgule et header=None.

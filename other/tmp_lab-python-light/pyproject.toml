@@ -1,0 +1,15 @@
+[project]
+name = "un_petit_projet"
+version = "0.1.0"
+description = "Environnement pedagogique Python"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "jupyterlab", 
+  "ipykernel", 
+  "numpy", 
+  "pandas", 
+  "matplotlib", 
+  "psycopg2-binary",
+]
+[tool.uv]
+package = false

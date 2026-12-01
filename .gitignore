@@ -1,0 +1,28 @@
+.venv/
+*.venv
+__pycache__/
+*__pycache__
+.pytest_cache/
+*.pytest_cache
+*.ipynb_checkpoints
+*.Trash*
+.env
+.env.*
+!.env.example
+
+workspace/Anciens_TPs/*
+workspace/TP_a_rendre/*
+# mettre les ! après
+!workspace/SUJETS
+!workspace/Anciens_TPs/README.md
+!workspace/TP_en_cours/README.md
+
+
+notebooks/
+TODO
+
+
+TP4 - énoncé.docx
+
+# Exports générés
+workspace/TP_en_cours/export/

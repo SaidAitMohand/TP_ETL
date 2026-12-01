@@ -1,0 +1,188 @@
+services:
+
+  ###################################################
+  # Ancienne version du BI-TP S2 S3, a supprimer à terme
+  # ! a la suppression, bien remettre le port 8090 sur lab-python
+  #jupyterlab:
+  #  build: ./other/tmp_bac4-bi-tpS2S3
+  #  container_name: jupyterlab
+  #  ports:
+  #    - "8090:8888"
+  #  volumes:
+  #    - ./notebooks:/home/jovyan/work
+  #  environment:
+  #    JUPYTER_TOKEN: "TP"
+  #  restart: unless-stopped
+
+  lab-python-light:
+    build: ./other/tmp_lab-python-light/
+    profiles: [cours-bi, all]
+    ports:
+      - "8101:8101" # Jupyterlab
+      - "8090:8101" # Jupyterlab (à supprimer à terme - c'est pke on a utilisé 8090 pour le TP S2 et S3)
+      - "8102:8102" # Flask
+    volumes:
+      - ./workspace:/workspace
+      - ./notebooks:/workspace/work # a supprimer à terme (pour coller au TPS2-S3
+    environment:
+      #DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:8103/${POSTGRES_DB}
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN}
+      
+      # destiné au TP2 du cours API
+      PG_HOST: "postgres-on-docker"
+      PG_PORT: 5432
+      PG_DATABASE: ${POSTGRES_DB}
+      PG_USER: ${POSTGRES_USER}
+      PG_PASSWORD: ${POSTGRES_PASSWORD}
+      PG_SCHEMA_TRANSFORM: transformation
+      #TERMINAL_PASSWORD: ${TERMINAL_PASSWORD}
+      #TERMINAL_USER : ${TERMINAL_USER}
+     
+    restart: unless-stopped
+
+
+  ###################################################
+
+
+  lab-python:
+    build: ./other/lab-python/
+    profiles: [cours-ml, cours-api, cours-uml, all]
+    ports:
+      - "8101:8101" # Jupyterlab
+      - "8102:8102" # Flask
+    volumes:
+      - ./workspace:/workspace
+    environment:
+      #DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:8103/${POSTGRES_DB}
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN}
+      
+      # destiné au TP2 du cours API
+      PG_HOST: "postgres-on-docker"
+      PG_PORT: 5432
+      PG_DATABASE: ${POSTGRES_DB}
+      PG_USER: ${POSTGRES_USER}
+      PG_PASSWORD: ${POSTGRES_PASSWORD}
+      PG_SCHEMA_TRANSFORM: transformation
+      #TERMINAL_PASSWORD: ${TERMINAL_PASSWORD}
+      #TERMINAL_USER : ${TERMINAL_USER}
+     
+    restart: unless-stopped
+
+
+
+  postgres-on-docker:
+    image: postgres:17
+    profiles: [cours-bi, cours-api, all]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "8103:5432" # Postgres
+    volumes:
+      - postgres_data_2783:/var/lib/postgresql/data
+      - ./other/postgres-on-docker/init:/docker-entrypoint-initdb.d:ro  # scripts lancés à l'initialistation
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    
+    
+    
+
+  mysql-on-docker:
+    image: mysql:8.4
+    profiles: [cours-uml, all]
+    restart: unless-stopped
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PWD}
+      MYSQL_DATABASE: ${MYSQL_DB}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PWD}
+
+    ports:
+      - "8105:3306"
+
+    volumes:
+      - mysql_data_9408:/var/lib/mysql
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PWD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+      
+      
+    
+  adminer:
+    image: adminer:5
+    profiles: [cours-bi, cours-api, cours-uml, all]
+    ports:
+      - "8104:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres-on-docker
+    restart: unless-stopped
+    
+
+
+  init-fantastic-data-psql:
+    build:
+      context: ./other/init-fantastic-data
+      
+    profiles: [cours-api, all]
+
+    #container_name: etl-container
+    
+    #ports:
+    #  - "5000:5000"
+
+    #volumes:
+    #  - .:/app
+    #  - etl_venv:/app/.venv
+
+    environment:
+      PG_HOST: postgres-on-docker
+      PG_PORT: 5432
+      PG_DATABASE_F: FantasticData
+      #PG_SCHEMA: extraction
+      PG_SCHEMA_EXTRACT: extraction
+      PG_SCHEMA_TRANSFORM: transformation
+      PG_USER: ${POSTGRES_USER}
+      PG_PASSWORD: ${POSTGRES_PASSWORD}
+
+    depends_on:
+      postgres-on-docker:
+        condition: service_healthy
+        
+        
+  init-fantastic-data-mysql:
+    build:
+      context: ./other/init-fantastic-data
+      dockerfile: Dockerfile-mysql
+      
+    profiles: [all]
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PWD}
+      MYSQL_DATABASE: ${MYSQL_DB}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PWD}
+      
+    depends_on:
+      mysql-on-docker:
+        condition: service_healthy
+        
+
+
+       
+        
+
+
+volumes:
+  postgres_data_2783:
+  etl_venv:
+  mysql_data_9408:
